@@ -5,7 +5,7 @@
 | Phase | Status | Started | Completed | Notes |
 |---|---|---|---|---|
 | 0 | Complete | 2026-04-24 | 2026-04-24 | Asset discovery and manifest; Go recommendation |
-| 1 | Not Started | | | |
+| 1 | Complete | 2026-04-24 | 2026-04-24 | Scaffold project, autoloads, DesignTokens, Directions, WorldConstants |
 | 2 | Not Started | | | |
 | 3 | Not Started | | | |
 | 4 | Not Started | | | |
@@ -23,9 +23,9 @@ Status values: Not Started, In Progress, Blocked, Complete, Skipped.
 **Current Session**
 
 - Session started: 2026-04-24
-- Currently working on: Phase 0 complete, awaiting user Go/No-Go green light before starting Phase 1
-- Last successful step: Wrote docs/asset_manifest.md with full inventory and Go recommendation
-- Next planned step: On green light, start Phase 1 (project scaffolding, folder structure, autoloads, DesignTokens, Directions helper)
+- Currently working on: Phase 1 complete; ready for Phase 2
+- Last successful step: Wrote project.godot, three autoloads, DesignTokens, Directions, WorldConstants, and main.tscn stub. Source looks clean; awaiting editor verification from user to confirm zero errors on open before Phase 2.
+- Next planned step: Phase 2 (tile base class, track_straight and track_curve scenes, pivot verification test scene with 3.2m debug markers)
 
 **Open Blockers**
 
@@ -70,3 +70,28 @@ All seven primitives (track, switch, color switch, one-way, paint, trigger, sign
 - Phase 2 pivot verification markers must be 3.2m cubed and placed at the world tile centers, not 1m markers.
 - Phase 6 `TrainView.animate_to` edge-point math uses tile centers spaced 3.2m apart; update any literals in the GDD's example snippets.
 - Phase 7 camera framing must account for a 14x10 grid being 44.8m x 32m in world space; orthographic camera size grows accordingly.
+
+### Phase 1 complete (2026-04-24)
+
+**Deliverables**
+
+- `project.godot` with application name "Switchyard", main scene `res://scenes/main.tscn`, the three autoloads registered, full input action map (ui_up/down/left/right with arrow keys + WASD, game_go/reset_run/reset_level/pause/speed_toggle, debug_skip_level/debug_complete_level), display size 1600x900, Forward Plus renderer with 2x MSAA.
+- `scripts/systems/game_state.gd`: minimal `Node` autoload with `phase` property, `phase_changed` signal, `set_phase` setter. Includes PHASE_* constants for type-safe use from other scripts.
+- `scripts/systems/scene_manager.gd`: full implementation per GDD Section 12.8, including fade layer at layer 128, 0.3s fade duration.
+- `scripts/systems/audio_manager.gd`: stub no-op Node; Phase 10 fills it in.
+- `scripts/systems/design_tokens.gd`: all GDD Section 9.14.2 tokens plus train color constants and a `TRAIN_COLORS` lookup/helper for Simulation-layer color identifiers.
+- `scripts/systems/world_constants.gd`: new file, owns `TILE_SIZE = 3.2` and `grid_to_world`/`edge_point` helpers. Kept separate from DesignTokens to preserve DesignTokens' identity as a pure color-token namespace.
+- `scripts/simulation/directions.gd`: full `Directions` class with NORTH/EAST/SOUTH/WEST constants, OFFSETS lookup, `offset`/`opposite`/`rotate_cw`/`world_vector`/`to_y_rotation` helpers.
+- `scenes/main.tscn`: single `Node` root; replaced when the game starts.
+- `.gitkeep` files in every empty subfolder so git tracks the full project structure.
+
+**Deviations**
+
+- Added a `WorldConstants` script that is not present in the GDD's file tree. This owns the 3.2m tile constant and grid-to-world math decided in Phase 0. The alternative would have been to colocate these constants in DesignTokens or invent yet another namespace; a dedicated module keeps concerns separate and makes the single-point-of-truth explicit.
+- Kept `Assets/` capitalized rather than renaming to `assets/`. The GDD's file tree uses lowercase. Windows is case-insensitive so it does not matter locally; on export to case-sensitive Linux it could, but the fix is a one-line rename and can be deferred until if/when it bites.
+
+**Notes**
+
+- Could not run Godot in this session to visually confirm the project opens with zero errors. Source was reviewed for syntactic cleanliness (tabs, typed signals, correct autoload path syntax with leading asterisk). User should open the project in Godot 4.3+ and confirm before Phase 2.
+- The input map binds `game_go` to both G and Space. This shares Space with ui_accept by design: both actions fire on Space press; handlers check which is relevant by context (play screen uses `game_go`, menus use `ui_accept`). Godot input actions are allowed to overlap on the same key.
+- `game_pause` binds to Escape and coexists with Godot's default `ui_cancel` (also Escape). Same rationale: context-dependent handling per GDD Section 12.9.

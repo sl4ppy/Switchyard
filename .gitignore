@@ -14,5 +14,6 @@ desktop.ini
 # Editor
 .vscode/
 .idea/
+.claude/
 *.swp
 *~
