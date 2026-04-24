@@ -1,0 +1,18 @@
+# Godot 4.x
+.godot/
+*.import
+export.cfg
+export_presets.cfg
+.import/
+*.translation
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*~
